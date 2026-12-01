@@ -11,7 +11,7 @@ namespace CK.Object.Mixer;
 /// Handles "ObjectMixers" configurations on parties. <see cref="ILocalParty.LocalConfiguration"/> is used
 /// for the <see cref="ApplicationIdentityService"/> and any <see cref="ITenantDomainParty"/>.
 /// </summary>
-[PartyFeature( "ObjectMixer", TypeActivation.ByDefault )]
+[PartyFeature( "ObjectMixer", OptOut = true )]
 public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver
 {
     /// <summary>
