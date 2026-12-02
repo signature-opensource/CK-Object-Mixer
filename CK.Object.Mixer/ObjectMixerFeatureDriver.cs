@@ -1,18 +1,19 @@
 using CK.AppIdentity;
 using CK.Core;
+using Microsoft.Extensions.Configuration;
 using System.Collections.Immutable;
 using System.Linq;
-using System.Security;
 using System.Threading.Tasks;
 
 namespace CK.Object.Mixer;
 
 /// <summary>
-/// Handles "ObjectMixers" configurations on parties. <see cref="ILocalParty.LocalConfiguration"/> is used
-/// for the <see cref="ApplicationIdentityService"/> and any <see cref="ITenantDomainParty"/>.
+/// The opt-in "ObjectMixer" feature: the mixers of a party (<see cref="ObjectMixerFeature"/>), configured by the
+/// <see cref="ObjectMixerFeatureConfiguration.Mixers"/> of its "ObjectMixer" section (the "Local" of a local party: the
+/// <see cref="ApplicationIdentityService"/> and the <see cref="ITenantDomainParty"/>, the entry of a remote).
 /// </summary>
-[PartyFeature( "ObjectMixer", OptOut = true )]
-public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver
+[PartyFeature( "ObjectMixer" )]
+public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver<ObjectMixerFeatureConfiguration>
 {
     /// <summary>
     /// Initializes a new <see cref="ObjectMixerFeatureDriver"/>.
@@ -24,7 +25,7 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver
     }
 
     /// <summary>
-    /// Handles "ObjectMixers" to populate <see cref="ObjectMixerFeature.Configurations"/>.
+    /// Creates the <see cref="ObjectMixerFeature"/> of the parties that configure mixers.
     /// </summary>
     /// <param name="context">Setup context.</param>
     /// <returns>True on success, false on error.</returns>
@@ -56,7 +57,7 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver
     }
 
     /// <summary>
-    /// Handles "ObjectMixers" to populate <see cref="ObjectMixerFeature.Configurations"/>.
+    /// Creates the <see cref="ObjectMixerFeature"/> of a dynamic party that configures mixers.
     /// </summary>
     /// <param name="context">Setup context.</param>
     /// <param name="party">The dynamic party to initialize.</param>
@@ -81,27 +82,27 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver
         return Task.CompletedTask;
     }
 
-    static bool Plug( FeatureLifetimeContext context, IParty party )
+    bool Plug( FeatureLifetimeContext context, IParty party )
     {
-        // "ObjectMixers" is "local" a feature: if we are on a local party (the root service or
-        // a tenant domain), use the "Local" section.
+        // On a local party (the root service or a tenant domain), its "Local".
         ApplicationIdentityConfiguration config = party is ILocalParty local
                                                     ? local.LocalConfiguration
                                                     : party.Configuration;
-        var c = config.Configuration.TryGetSection( "ObjectMixers" );
+        var c = GetModel( party ).Mixers?.GetChildren().ToList();
         if( c != null )
         {
-            if( !c.HasChildren )
+            if( c.Count == 0 )
             {
-                context.Monitor.Warn( $"ObjectMixers is empty for '{party.FullName}'. Ignoring '{c.Path}'." );
+                context.Monitor.Warn( $"The \"ObjectMixer:Mixers\" of '{party.FullName}' are empty: no mixer." );
             }
             else
             {
+                // The polymorphic configurations of the mixers: their "Type" is resolved in the "Assemblies" of the party.
                 var builder = new TypedConfigurationBuilder( config.AssemblyConfiguration );
                 ObjectMixerConfiguration.AddResolver( builder );
-                var mixers = ImmutableArray.CreateBuilder<ObjectMixerFeature.Factory>( c.GetChildren().Count );
+                var mixers = ImmutableArray.CreateBuilder<ObjectMixerFeature.Factory>( c.Count );
                 bool success = true;
-                foreach( var sub in c.GetChildren() )
+                foreach( var sub in c )
                 {
                     var m = builder.Create<ObjectMixerConfiguration>( context.Monitor, sub );
                     if( m == null )
@@ -122,7 +123,7 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver
 
     static void AddMixer( IActivityMonitor monitor,
                           ImmutableArray<ObjectMixerFeature.Factory>.Builder mixers,
-                          ImmutableConfigurationSection sub,
+                          IConfigurationSection sub,
                           ObjectMixerConfiguration m )
     {
         int idx = mixers.Count;
@@ -134,7 +135,7 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver
                 // This is not a warning: this shouldn't be invalid in strict mode: retrieving mixer by "magic string" is
                 // always possible (even if it should be avoided but this is a matter of conception).
                 monitor.Info( $"Mixer named '{m.Name}' cannot be differentiated from '{previous.OutputType}' by its OutputType. Both output '{m.OutputType:C}'. " +
-                              $"It can only be retrieved by specifying its name. (In configuration '{sub.GetParentPath()}'.)" );
+                              $"It can only be retrieved by specifying its name. (In configuration '{ConfigurationPath.GetParentPath( sub.Path )}'.)" );
                 break;
             }
             if( m.OutputType.IsAssignableFrom( previous.OutputType ) )
@@ -149,7 +150,7 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver
         {
             var next = mixers[idx];
             monitor.Warn( $"Mixer named '{m.Name}' that outputs type '{m.OutputType:C}' should appear before '{next.Name}' " +
-                          $"(that outputs '{next.Initial.OutputType:C}'. Moving it. (In configuration '{sub.GetParentPath()}'.)" );
+                          $"(that outputs '{next.Initial.OutputType:C}'. Moving it. (In configuration '{ConfigurationPath.GetParentPath( sub.Path )}'.)" );
         }
         mixers.Insert( idx, new ObjectMixerFeature.Factory( m ) );
     }

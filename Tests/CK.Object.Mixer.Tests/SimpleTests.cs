@@ -23,16 +23,22 @@ public class SimpleTests
                         "FullName": "Test/$Test",
                         "Local": {
                             "Assemblies": { "CK.Object.Mixer.Tests": "T" },
-                            "ObjectMixers": {
-                                "Number": {
-                                    "Type": "ObjectMixer",
-                                    "Processor": { "Type": "NegateDouble, T" },
-                                    "OutputCondition": {"Type": "IsGreaterThan, T", "Value": 10 }
+                            "ObjectMixer": {
+                                "Mixers": {
+                                    "Number": {
+                                        "Type": "ObjectMixer",
+                                        "Processor": { "Type": "NegateDouble, T" },
+                                        "OutputCondition": {"Type": "IsGreaterThan, T", "Value": 10 }
+                                    }
                                 }
                             }
                         }
                     }
                     """ );
+                // Strict mode: a configuration problem fails the start (the "ObjectMixer" section is the model of the
+                // feature, "Mixers" its opaque section), with a store that only the current user can write.
+                c["StrictConfigurationMode"] = "true";
+                c["StoreRootPath"] = System.IO.Path.Combine( System.IO.Path.GetTempPath(), "CK-Object-Mixer-Tests-Strict" );
             } );
         await using( var scoped = services.CreateAsyncScope() )
         {
@@ -84,9 +90,11 @@ public class SimpleTests
                         "FullName": "Test/$Test",
                         "Local": {
                             "Assemblies": { "CK.Object.Mixer.Tests": "T" },
-                            "ObjectMixers": {
-                                "For strings...": {
-                                    "Type": "StupidString, T"
+                            "ObjectMixer": {
+                                "Mixers": {
+                                    "For strings...": {
+                                        "Type": "StupidString, T"
+                                    }
                                 }
                             }
                         }
@@ -125,12 +133,14 @@ public class SimpleTests
                         "FullName": "Test/$Test",
                         "Local": {
                             "Assemblies": { "CK.Object.Mixer.Tests": "T" },
-                            "ObjectMixers": {
-                                "For strings...": {
-                                    "Type": "StupidString, T",
-                                    "EnsureProcessed": true,
-                                    "OutputCondition": {
-                                        "Type": "Placeholder"
+                            "ObjectMixer": {
+                                "Mixers": {
+                                    "For strings...": {
+                                        "Type": "StupidString, T",
+                                        "EnsureProcessed": true,
+                                        "OutputCondition": {
+                                            "Type": "Placeholder"
+                                        }
                                     }
                                 }
                             }
