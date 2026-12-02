@@ -84,10 +84,6 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver<ObjectM
 
     bool Plug( FeatureLifetimeContext context, IParty party )
     {
-        // On a local party (the root service or a tenant domain), its "Local".
-        ApplicationIdentityConfiguration config = party is ILocalParty local
-                                                    ? local.LocalConfiguration
-                                                    : party.Configuration;
         var c = GetModel( party ).Mixers?.GetChildren().ToList();
         if( c != null )
         {
@@ -97,8 +93,15 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver<ObjectM
             }
             else
             {
-                // The polymorphic configurations of the mixers: their "Type" is resolved in the "Assemblies" of the party.
-                var builder = new TypedConfigurationBuilder( config.AssemblyConfiguration );
+                // The polymorphic configurations of the mixers: their "Type" is resolved in the "Assemblies" of the party,
+                // from its own section (the "Local" of a local party: the root service or a tenant domain, the entry of a
+                // remote) and the "Defaults" above it (AppIdentity checked them when it resolved the party).
+                var own = party is ILocalParty local
+                            ? local.LocalConfiguration.Features.Owner
+                            : ((IRemoteParty)party).Configuration.Features.Owner;
+                var assemblies = AssemblyConfiguration.Resolve( context.Monitor, own );
+                if( assemblies == null ) return false;
+                var builder = new TypedConfigurationBuilder( assemblies );
                 ObjectMixerConfiguration.AddResolver( builder );
                 var mixers = ImmutableArray.CreateBuilder<ObjectMixerFeature.Factory>( c.Count );
                 bool success = true;

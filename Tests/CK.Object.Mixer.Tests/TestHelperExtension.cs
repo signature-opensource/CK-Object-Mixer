@@ -32,7 +32,7 @@ static class TestHelperExtension
                                                                            Action<MutableConfigurationSection> configuration,
                                                                            Action<ServiceCollection>? configureServices = null )
     {
-        var c = ApplicationIdentityServiceConfiguration.Create( TestHelper.Monitor, configuration );
+        var c = AppIdentityConfiguration.Create( TestHelper.Monitor, configuration );
         Throw.DebugAssert( c != null );
         return CreateWithApplicationServiceAsync( @this, c, configureServices );
     }
@@ -47,7 +47,7 @@ static class TestHelperExtension
     /// <param name="configureServices">Optional other service registrations.</param>
     /// <returns>The started service.</returns>
     public static async Task<ServiceProvider> CreateWithApplicationServiceAsync( this IMonitorTestHelper @this,
-                                                                                 ApplicationIdentityServiceConfiguration c,
+                                                                                 AppIdentityConfiguration c,
                                                                                  Action<ServiceCollection>? configureServices = null )
     {
         var serviceBuilder = new ServiceCollection();
