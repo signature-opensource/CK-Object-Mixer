@@ -84,7 +84,8 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver<ObjectM
 
     bool Plug( FeatureLifetimeContext context, IParty party )
     {
-        var c = GetModel( party ).Mixers?.GetChildren().ToList();
+        var model = GetModel( party );
+        var c = model.Mixers?.GetChildren().ToList();
         if( c != null )
         {
             if( c.Count == 0 )
@@ -93,13 +94,9 @@ public class ObjectMixerFeatureDriver : ApplicationIdentityFeatureDriver<ObjectM
             }
             else
             {
-                // The polymorphic configurations of the mixers: their "Type" is resolved in the "Assemblies" of the party,
-                // from its own section (the "Local" of a local party: the root service or a tenant domain, the entry of a
-                // remote) and the "Defaults" above it (AppIdentity checked them when it resolved the party).
-                var own = party is ILocalParty local
-                            ? local.LocalConfiguration.Features.Owner
-                            : ((IRemoteParty)party).Configuration.Features.Owner;
-                var assemblies = AssemblyConfiguration.Resolve( context.Monitor, own );
+                // The polymorphic configurations of the mixers: their "Type" is resolved in the "Assemblies" of the model
+                // (read key by key from the own section of the party and the "Defaults" above it).
+                var assemblies = AssemblyConfiguration.Create( context.Monitor, model.Assemblies?.Default, model.Assemblies?.Aliases );
                 if( assemblies == null ) return false;
                 var builder = new TypedConfigurationBuilder( assemblies );
                 ObjectMixerConfiguration.AddResolver( builder );

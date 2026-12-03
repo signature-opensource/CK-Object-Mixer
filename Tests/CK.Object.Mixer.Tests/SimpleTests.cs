@@ -22,8 +22,8 @@ public class SimpleTests
                     {
                         "FullName": "Test/$Test",
                         "Local": {
-                            "Assemblies": { "CK.Object.Mixer.Tests": "T" },
                             "ObjectMixer": {
+                                "Assemblies": { "Aliases": { "CK.Object.Mixer.Tests": "T" } },
                                 "Mixers": {
                                     "Number": {
                                         "Type": "ObjectMixer",
@@ -88,8 +88,10 @@ public class SimpleTests
                 c.AddJson( """
                     {
                         "FullName": "Test/$Test",
+                        "Defaults": {
+                            "ObjectMixer": { "Assemblies": { "Aliases": { "CK.Object.Mixer.Tests": "T" }, "SealedSection": true } }
+                        },
                         "Local": {
-                            "Assemblies": { "CK.Object.Mixer.Tests": "T" },
                             "ObjectMixer": {
                                 "Mixers": {
                                     "For strings...": {
@@ -132,8 +134,8 @@ public class SimpleTests
                     {
                         "FullName": "Test/$Test",
                         "Local": {
-                            "Assemblies": { "CK.Object.Mixer.Tests": "T" },
                             "ObjectMixer": {
+                                "Assemblies": { "Aliases": { "CK.Object.Mixer.Tests": "T" } },
                                 "Mixers": {
                                     "For strings...": {
                                         "Type": "StupidString, T",

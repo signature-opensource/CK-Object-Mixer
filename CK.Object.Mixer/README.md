@@ -10,12 +10,13 @@ created on demand.
 The opt-in "ObjectMixer" party feature ([`ObjectMixerFeatureDriver`](ObjectMixerFeatureDriver.cs)) gives an
 [`ObjectMixerFeature`](ObjectMixerFeature.cs) to every party that configures mixers: its section declares the feature
 (the `"Local"` of a local party, the entry of a remote). Its model is
-[`ObjectMixerFeatureConfiguration`](ObjectMixerFeatureConfiguration.cs): `"Mixers"`, the mixers by name.
+[`ObjectMixerFeatureConfiguration`](ObjectMixerFeatureConfiguration.cs): `"Assemblies"`, where the types are found, and
+`"Mixers"`, the mixers by name.
 
 ```jsonc
 "Local": {
-  "Assemblies": { "CK.Object.Mixer.Tests": "T" },
   "ObjectMixer": {
+    "Assemblies": { "Aliases": { "CK.Object.Mixer.Tests": "T" } },
     "Mixers": {
       "Number": {
         "Type": "ObjectMixer",
@@ -28,10 +29,21 @@ The opt-in "ObjectMixer" party feature ([`ObjectMixerFeatureDriver`](ObjectMixer
 ```
 
 Each mixer is a polymorphic typed configuration (the `TypedConfigurationBuilder` of CK.Configuration): its `"Type"`,
-its processors and predicates are resolved in the `"Assemblies"` of the party at run time. The build can't describe
+its processors and predicates are resolved in the `"Assemblies"` of the model at run time. The build can't describe
 them (the types come from plugin assemblies): `"Mixers"` is an opaque section of the model, checked by the feature when
-the party is set up. Read from a `"Defaults"` above the party, its `"Assemblies"` lookups are the ones of the
-`"Defaults"`.
+the party is set up.
+
+`"Assemblies"` is a model (`"Default"`, the assembly of a type name without assembly, and `"Aliases"`, each allowed
+assembly to its alias): it is read key by key from the own section of the party and the `"Defaults"` above it (the
+aliases are the union of the levels, the nearest wins per assembly), and built by `AssemblyConfiguration.Create` of
+CK.Configuration. A `"Defaults"` seals it with `"SealedSection": true` (CK.ConfigurationModel): a party below can't
+change the assemblies (an error), what a dynamic party (a tenant, the instance of an opened template) relies on.
+
+```jsonc
+"Defaults": {
+  "ObjectMixer": { "Assemblies": { "Default": "Acme.Mixers", "SealedSection": true } }
+}
+```
 
 ## Creating a mixer
 
