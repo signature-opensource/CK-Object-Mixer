@@ -36,7 +36,7 @@ the party is set up.
 `"Assemblies"` is a model (`"Default"`, the assembly of a type name without assembly, and `"Aliases"`, each allowed
 assembly to its alias): it is read key by key from the own section of the party and the `"Defaults"` above it (the
 aliases are the union of the levels, the nearest wins per assembly), and built by `AssemblyConfiguration.Create` of
-CK.Configuration. A `"Defaults"` seals it with `"SealedSection": true` (CK.ConfigurationModel): a party below can't
+CK.Configuration. A `"Defaults"` seals it with `"SealedSection": true` (CK.ConfigurationReader): a party below can't
 change the assemblies (an error), what a dynamic party (a tenant, the instance of an opened template) relies on.
 
 ```jsonc
