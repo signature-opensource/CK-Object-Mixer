@@ -4,7 +4,7 @@
     <LangVersion>11</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.Configuration" Version="3.0.0-0.uc.3" />
-    <PackageReference Include="CK.Globalization" Version="8.0.0-0.uc.5" />
+    <PackageReference Include="CK.Configuration" Version="3.0.0-0.uc-linux.0.ci.7" />
+    <PackageReference Include="CK.Globalization" Version="8.0.0-0.uc-linux.0.ci.8" />
   </ItemGroup>
 </Project>
