@@ -4,8 +4,8 @@
     <LangVersion>11</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.ucc.0.ci.18" />
-    <PackageReference Include="CK.Globalization" Version="8.0.0-0.uc.5" />
+    <PackageReference Include="CK.AppIdentity" Version="4.0.0-0.ucc.0.ci.19" />
+    <PackageReference Include="CK.Globalization" Version="8.0.0-0.ucc.0.ci.6" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\CK.Object.Processor\CK.Object.Processor.csproj" />
