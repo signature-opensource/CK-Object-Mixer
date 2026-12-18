@@ -5,6 +5,6 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CK.Configuration" Version="3.0.0" />
-    <PackageReference Include="CK.Globalization" Version="8.0.1-0.immutable-poco.0.ci.8" />
+    <PackageReference Include="CK.Globalization" Version="8.0.1--ci.10" />
   </ItemGroup>
 </Project>
