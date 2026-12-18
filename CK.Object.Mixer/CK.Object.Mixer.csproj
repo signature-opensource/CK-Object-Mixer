@@ -4,7 +4,7 @@
     <LangVersion>11</LangVersion>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CK.AppIdentity" Version="4.0.1-0.configurator.2" />
+    <PackageReference Include="CK.AppIdentity" Version="4.0.1-0.configurator.2.ci.18" />
     <PackageReference Include="CK.Globalization" Version="8.0.1-0.configurator.1" />
   </ItemGroup>
   <ItemGroup>
