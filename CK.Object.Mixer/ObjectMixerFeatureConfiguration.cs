@@ -14,6 +14,7 @@ namespace CK.Object.Mixer;
 /// }
 /// </code>
 /// </summary>
+[ConfigurationModel]
 public sealed class ObjectMixerFeatureConfiguration : IConfigurationModel
 {
     /// <summary>
@@ -34,6 +35,7 @@ public sealed class ObjectMixerFeatureConfiguration : IConfigurationModel
 /// The assemblies of the "ObjectMixer" feature (see <see cref="ObjectMixerFeatureConfiguration.Assemblies"/>): the
 /// <c>AssemblyConfiguration</c> of CK.Configuration.
 /// </summary>
+[ConfigurationModel]
 public sealed class ObjectMixerAssembliesConfiguration : IConfigurationModel
 {
     /// <summary>
